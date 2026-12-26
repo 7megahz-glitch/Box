@@ -43,7 +43,7 @@ jobs:
         working-directory: baseline/Android/src
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon -Pandroid.newDsl=false :app:assembleRelease
           apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$apk"
           cp "$apk" "$RUNNER_TEMP/baseline.apk"
@@ -52,7 +52,7 @@ jobs:
         working-directory: candidate/Android/src
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon -Pandroid.newDsl=false :app:assembleRelease
           apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$apk"
           cp "$apk" "$RUNNER_TEMP/candidate.apk"
