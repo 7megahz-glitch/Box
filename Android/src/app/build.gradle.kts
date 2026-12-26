@@ -39,6 +39,11 @@ android {
     versionCode = 26
     versionName = "1.0.12"
 
+    // This distribution is a single arm64-v8a sideload APK.
+    ndk {
+      abiFilters += "arm64-v8a"
+    }
+
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
     manifestPlaceholders["appAuthRedirectScheme"] =
