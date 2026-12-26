@@ -1,0 +1,80 @@
+name: Android APK size audit
+
+on:
+  push:
+    branches:
+      - optimize/apk-size-audit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-release-apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout baseline (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: baseline
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build baseline release APK
+        working-directory: baseline/Android/src
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$apk"
+          cp "$apk" "$RUNNER_TEMP/baseline.apk"
+
+      - name: Build candidate release APK
+        working-directory: candidate/Android/src
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$apk"
+          cp "$apk" "$RUNNER_TEMP/candidate.apk"
+
+      - name: Measure APK contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          for label in baseline candidate; do
+            apk="$RUNNER_TEMP/$label.apk"
+            echo "## $label release APK" >> "$GITHUB_STEP_SUMMARY"
+            echo "- APK size: $(stat -c '%s bytes (%0.2f MiB)' "$apk" | awk '{printf "%s", $0/1048576 " MiB"}')" >> "$GITHUB_STEP_SUMMARY"
+            echo '### Largest packaged entries' >> "$GITHUB_STEP_SUMMARY"
+            unzip -l "$apk" | awk 'NF >= 4 && $4 !~ /^(Name|----|Archive:)/ {print $1 " " $4}' | sort -nr | head -25 >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload measured APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-apk-size-audit
+          path: |
+            ${{ runner.temp }}/baseline.apk
+            ${{ runner.temp }}/candidate.apk
+          if-no-files-found: error
