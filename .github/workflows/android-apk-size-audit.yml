@@ -64,7 +64,8 @@ jobs:
           for label in baseline candidate; do
             apk="$RUNNER_TEMP/$label.apk"
             echo "## $label release APK" >> "$GITHUB_STEP_SUMMARY"
-            echo "- APK size: $(stat -c '%s bytes (%0.2f MiB)' "$apk" | awk '{printf "%s", $0/1048576 " MiB"}')" >> "$GITHUB_STEP_SUMMARY"
+            bytes="$(stat -c '%s' "$apk")"
+            awk -v bytes="$bytes" 'BEGIN { printf "- APK size: %d bytes (%.2f MiB)\\n", bytes, bytes / 1048576 }' >> "$GITHUB_STEP_SUMMARY"
             echo '### Largest packaged entries' >> "$GITHUB_STEP_SUMMARY"
             unzip -l "$apk" | awk 'NF >= 4 && $4 !~ /^(Name|----|Archive:)/ {print $1 " " $4}' | sort -nr | head -25 >> "$GITHUB_STEP_SUMMARY"
             echo >> "$GITHUB_STEP_SUMMARY"
