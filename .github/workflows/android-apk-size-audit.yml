@@ -46,23 +46,23 @@ jobs:
               path = Path(relative)
               source = path.read_text()
               pattern = re.compile(
-                  r'(?m)^(?P<indent>\\s*)kotlinOptions \\{\\n'
-                  r'(?P=indent)  jvmTarget = "11"\\n'
-                  r'(?P=indent)(?P<extra>  freeCompilerArgs \\+= "-Xcontext-receivers"\\n)?'
-                  r'(?P=indent)\\}'
+                  r'(?m)^(?P<indent>\s*)kotlinOptions \{\n'
+                  r'(?P=indent)  jvmTarget = "11"\n'
+                  r'(?P=indent)(?P<extra>  freeCompilerArgs \+= "-Xcontext-receivers"\n)?'
+                  r'(?P=indent)\}'
               )
               def replacement(match):
                   indent = match.group("indent")
                   extra = (
-                      f"{indent}      freeCompilerArgs.add(\"-Xcontext-receivers\")\\n"
+                      f"{indent}      freeCompilerArgs.add(\"-Xcontext-receivers\")\n"
                       if match.group("extra") else ""
                   )
                   return (
-                      f"{indent}kotlin {{\\n"
-                      f"{indent}  compilerOptions {{\\n"
-                      f"{indent}    jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11\\n"
+                      f"{indent}kotlin {{\n"
+                      f"{indent}  compilerOptions {{\n"
+                      f"{indent}    jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11\n"
                       f"{extra}"
-                      f"{indent}  }}\\n"
+                      f"{indent}  }}\n"
                       f"{indent}}}"
                   )
               updated, count = pattern.subn(replacement, source)
@@ -106,7 +106,7 @@ jobs:
             apk="$RUNNER_TEMP/$label.apk"
             echo "## $label release APK" >> "$GITHUB_STEP_SUMMARY"
             bytes="$(stat -c '%s' "$apk")"
-            awk -v bytes="$bytes" 'BEGIN { printf "- APK size: %d bytes (%.2f MiB)\\n", bytes, bytes / 1048576 }' >> "$GITHUB_STEP_SUMMARY"
+            awk -v bytes="$bytes" 'BEGIN { printf "- APK size: %d bytes (%.2f MiB)\n", bytes, bytes / 1048576 }' >> "$GITHUB_STEP_SUMMARY"
             echo '### Largest packaged entries' >> "$GITHUB_STEP_SUMMARY"
             unzip -l "$apk" | awk 'NF >= 4 && $4 !~ /^(Name|----|Archive:)/ {print $1 " " $4}' | sort -nr | head -25 >> "$GITHUB_STEP_SUMMARY"
             echo >> "$GITHUB_STEP_SUMMARY"
