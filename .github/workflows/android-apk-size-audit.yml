@@ -46,7 +46,7 @@ jobs:
               path = Path(relative)
               source = path.read_text()
               pattern = re.compile(
-                  r'(?m)^(?P<indent>\s*)kotlinOptions \{\n'
+                  r'(?m)^(?P<indent>[ \t]*)kotlinOptions \{\n'
                   r'(?P=indent)  jvmTarget = "11"\n'
                   r'(?P=indent)(?P<extra>  freeCompilerArgs \+= "-Xcontext-receivers"\n)?'
                   r'(?P=indent)\}'
