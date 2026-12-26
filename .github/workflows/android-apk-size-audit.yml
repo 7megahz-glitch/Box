@@ -30,6 +30,47 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
+      - name: Patch baseline for Kotlin 2.5 compiler DSL
+        working-directory: baseline/Android/src
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          for relative in (
+              "app/build.gradle.kts",
+              "smollm/build.gradle.kts",
+              "stablediffusion/build.gradle.kts",
+              "whisper/build.gradle.kts",
+          ):
+              path = Path(relative)
+              source = path.read_text()
+              pattern = re.compile(
+                  r'(?m)^(?P<indent>\\s*)kotlinOptions \\{\\n'
+                  r'(?P=indent)  jvmTarget = "11"\\n'
+                  r'(?P=indent)(?P<extra>  freeCompilerArgs \\+= "-Xcontext-receivers"\\n)?'
+                  r'(?P=indent)\\}'
+              )
+              def replacement(match):
+                  indent = match.group("indent")
+                  extra = (
+                      f"{indent}      freeCompilerArgs.add(\"-Xcontext-receivers\")\\n"
+                      if match.group("extra") else ""
+                  )
+                  return (
+                      f"{indent}kotlin {{\\n"
+                      f"{indent}  compilerOptions {{\\n"
+                      f"{indent}    jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11\\n"
+                      f"{extra}"
+                      f"{indent}  }}\\n"
+                      f"{indent}}}"
+                  )
+              updated, count = pattern.subn(replacement, source)
+              if count != 1:
+                  raise SystemExit(f"Expected one Kotlin options block in {relative}; found {count}")
+              path.write_text(updated)
+          PY
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
