@@ -3,7 +3,8 @@
 **Audit date:** 2026-12-31  
 **Repository:** [7megahz-glitch/Box](https://github.com/7megahz-glitch/Box)  
 **Branch:** `main`  
-**Audited application source commit:** `1760e46e0fca1a021f87fa61cbc3251ead2ab3b7`  
+**Initial source snapshot:** `1760e46e0fca1a021f87fa61cbc3251ead2ab3b7`  
+**Current build candidate commit:** `1ea8b3a4bd5604eae4554da7aa6a95f32156ec14`  
 **Android project:** `Android/src`  
 **Application module:** `:app`  
 **Application ID:** `com.box.gallery`  
@@ -11,23 +12,21 @@
 
 ## Build status
 
-**Build pending.**
+**Build in progress; no successful APK is verified yet.**
 
-The ARM64 release build has not yet completed. A GitHub Actions workflow was added at `.github/workflows/box-arm64-baseline.yml` to build and inspect the APK without changing application source files.
+- Current workflow run: [Run #10](https://github.com/7megahz-glitch/Box/actions/runs/52926919218), commit `1ea8b3a4bd5604eae4554da7aa6a95f32156ec14`.
+- Checkout, JDK 21, Android SDK setup, and temporary Kotlin DSL compatibility steps passed.
+- The ARM64 release build is running. APK verification and measurements have not run.
+- Failure-log artifacts from earlier runs are not APK artifacts.
 
-- Current workflow run: [Run #4](https://github.com/7megahz-glitch/Box/actions/runs/52915581139)
-- Current status at report update: in progress; repository checkout step.
-- No APK artifact or size measurements are available yet.
+### Build blockers found and fixes applied
 
-### CI issues identified and corrected
+1. **Android SDK package / compile API:** The plain `platforms;android-37` package request failed. Android dependencies also require API 37.1. The workflow now installs `platforms;android-37.1`, and all four Android modules compile against API 37.1. SDK setup passed on runs #8, #9, and #10.
+2. **Kotlin metadata in Hilt KAPT:** Kotlin 2.5.0 generated metadata that Hilt 2.61's processor could not parse (maximum supported 2.4.0). A version-catalog entry and KAPT-only dependency constraint now align `kotlin-metadata-jvm` with Kotlin 2.5.0. Run #9 advanced past KAPT into Kotlin source compilation, confirming this blocker is cleared.
+3. **Compose source compile error:** Run #9 failed because `ExposedDropdownMenu` was used without importing its Material 3 extension. The missing import has been added; run #10 is validating the fix.
+4. **Build trigger coverage:** The workflow previously watched only selected Gradle files, so source-only edits did not run CI. The path filter now covers `Android/src/**` and `.gitmodules`.
 
-1. The previous Kotlin DSL migration script assumed four-space indentation. The app Gradle file uses two-space indentation, so the patch matched zero blocks. The replacement parser now handles the actual formatting and migrates the four Kotlin module compiler settings only in the temporary CI checkout.
-2. The Android SDK setup action attempted to install the obsolete SDK package named `tools`, which is no longer available. The workflow now uses the runner's preinstalled Android SDK command-line tools and installs only the required platform, NDK, and CMake packages.
-
-Earlier workflow attempts failed before Gradle started:
-- Run #1 and run #2: Android SDK setup failed while requesting the obsolete `tools` package.
-- Run #3: same SDK setup failure.
-- The original APK audit workflow on `optimize/apk-size-audit` also had the Kotlin indentation mismatch.
+The workflow also uses updated major versions of checkout, setup-java, and upload-artifact actions, and validates that the requested SDK, NDK, and CMake packages exist after installation.
 
 ## APK measurements
 
@@ -76,17 +75,31 @@ No explicit `abiFilters` setting was found in the inspected application or nativ
 
 ## Warnings and errors
 
-- The failed workflow attempts did not reach Gradle; they produced no application build warnings or compiler errors.
-- Complete Gradle output will be included in the successful workflow artifact as `build.log`.
-- The current build result remains pending.
+### Verified
+
+- The SDK-install failure is cleared; API 37.1 setup passed.
+- The Hilt/KAPT Kotlin metadata failure is cleared; run #9 moved beyond KAPT.
+- Run #9 failed at `:app:compileReleaseKotlin` on the missing `ExposedDropdownMenu` import. The import is fixed in commit `af41d119e236d5d9b1049466b44a68fd67408d8f`; run #10 is validating it.
+- Build output includes existing AGP/Kotlin DSL deprecation warnings and upstream stable-diffusion C++ warnings. These were not the cause of the failures listed above.
+
+### Not yet verified
+
+- Successful `:app:assembleRelease`.
+- ARM64-only native-library contents.
+- APK size, DEX/assets/native-library breakdown, and packaged model-weight scan.
+- Installation and runtime behavior on a physical ARM64 device.
 
 ## Integrity and scope
 
-- Repository and application build configuration were inspected through GitHub.
-- No application source files, Gradle build scripts, or dependency declarations were changed.
-- Only the CI workflow and this report were added/updated.
-- Kotlin DSL compatibility edits occur only in the ephemeral GitHub Actions runner checkout; they are not committed to the repository.
-- This report is not a completed APK size baseline until the actual ARM64 APK is built and measured.
+- Changes were limited to build configuration, CI workflow, and one missing Compose import:
+  - API 37.1 compile SDK declaration in `:app`, `:smollm`, `:stablediffusion`, and `:whisper`.
+  - Kotlin metadata version-catalog entry and KAPT-only constraint for Hilt.
+  - Missing `ExposedDropdownMenu` import.
+  - CI SDK package validation, updated action major versions, and Android-source path coverage.
+- No AI features, native libraries, model files, security behavior, or user data were removed or changed.
+- No APK-size optimization has been claimed or measured.
+- This report remains incomplete until an actual ARM64 APK is generated, inspected, and measured.
+- Physical-device tests have not been performed.
 
 ## Build command
 
