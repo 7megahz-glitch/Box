@@ -189,7 +189,7 @@ jobs:
                   "- ABI: `arm64-v8a` (verified from APK)",
                   "- Gradle command: `./gradlew --no-daemon --stacktrace -Pandroid.newDsl=false -Pandroid.injected.build.abi=arm64-v8a :app:assembleRelease`",
                   "- JDK: Temurin 21",
-                  "- Android SDK platforms: 36 and 37",
+                  "- Android SDK platform: 37",
                   "- NDK: 27.2.12479018",
                   "- CMake: 3.22.1",
                   "- Kotlin DSL compatibility conversion: temporary runner-only edits; repository source was not changed",
