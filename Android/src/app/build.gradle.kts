@@ -30,7 +30,11 @@ plugins {
 
 android {
   namespace = "com.google.ai.edge.gallery"
-  compileSdk = 37
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 0
+    }
+  }
 
   defaultConfig {
     applicationId = "com.box.gallery"
