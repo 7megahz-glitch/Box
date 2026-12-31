@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/box-arm64-baseline.yml'
+      - 'Android/src/app/build.gradle.kts'
+      - 'Android/src/smollm/build.gradle.kts'
+      - 'Android/src/stablediffusion/build.gradle.kts'
+      - 'Android/src/whisper/build.gradle.kts'
   workflow_dispatch:
 
 permissions:
@@ -39,7 +43,7 @@ jobs:
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platforms;android-36" "ndk;27.2.12479018" "cmake;3.22.1"
+          "$SDKMANAGER" --install "platforms;android-37" "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Prepare temporary Kotlin compiler DSL compatibility
         working-directory: Android/src
