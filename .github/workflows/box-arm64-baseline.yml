@@ -124,11 +124,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t apk_candidates < <(find "$GITHUB_WORKSPACE/Android/src" -type f -path '*/outputs/apk/*' -name '*.apk' -print)
+          mapfile -t apk_candidates < <(find "$GITHUB_WORKSPACE" -type f -name '*.apk' -print)
           if [ "${#apk_candidates[@]}" -ne 1 ]; then
-            echo "Expected exactly one release APK under Android/src; found ${#apk_candidates[@]}:" >&2
+            echo "Expected exactly one APK in the workspace; found ${#apk_candidates[@]}:" >&2
             printf '%s\n' "${apk_candidates[@]:-<none>}" >&2
-            find "$GITHUB_WORKSPACE/Android/src" -type d -path '*/outputs/apk*' -print >&2
+            echo "Build and output directories:" >&2
+            find "$GITHUB_WORKSPACE" -type d \( -name build -o -name outputs -o -name apk \) -print >&2
             exit 1
           fi
           apk="${apk_candidates[0]}"
