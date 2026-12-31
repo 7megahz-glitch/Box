@@ -1,6 +1,6 @@
 # Box Android — current status
 
-**Last updated:** 2026-12-31  
+**Last updated:** 2026-12-31 (documentation audit; latest workflow run #52980152571)  
 **Repository:** 7megahz-glitch/Box  
 **Active branch:** optimize/apk-size-audit
 
@@ -34,9 +34,11 @@ This is a historical main-branch measurement, not a post-merge candidate measure
 
 ## Latest audit workflow result
 
-**Failed before the candidate build.**
+**Latest observed run failed before the candidate build.**
 
-- Workflow run: https://github.com/7megahz-glitch/Box/actions/runs/52979664268
+- Latest workflow run: https://github.com/7megahz-glitch/Box/actions/runs/52980152571 (run #26; head `2f47d8bca9e34158011e12e703e627124d13cfaa`).
+- The latest job record confirms that the baseline build failed and the candidate build, APK measurement, and artifact upload were skipped. No candidate APK was produced.
+- Earlier diagnostic run: https://github.com/7megahz-glitch/Box/actions/runs/52979664268
 - Job: `compare-release-apks`.
 - Baseline checkout and candidate checkout both completed.
 - The baseline `main` build failed during Kotlin Gradle script compilation in `Android/src/app/build.gradle.kts` at lines 67–68:
@@ -46,7 +48,7 @@ This is a historical main-branch measurement, not a post-merge candidate measure
 - Candidate build, APK measurement, and artifact upload were skipped.
 - No APK artifacts were produced by this run.
 
-This is a baseline-branch build-script compatibility failure. It does **not** establish whether the optimization candidate builds successfully. The historical successful baseline workflow used a temporary Kotlin DSL conversion; the current audit workflow intentionally builds checked-in scripts without that conversion.
+The earlier diagnostic run identified a baseline-branch Kotlin DSL compilation failure at `jvmTarget = "11"` and `freeCompilerArgs += "-Xcontext-receivers"`. The latest run #26 again failed in the baseline build step, but its detailed log has not been inspected in this review; do not assume the exact same error without checking that run's log. Neither run establishes whether the optimization candidate builds successfully. The historical successful baseline workflow used a temporary Kotlin DSL conversion; the current audit workflow intentionally builds checked-in scripts without that conversion.
 
 ## Not verified
 
@@ -68,16 +70,18 @@ This is a baseline-branch build-script compatibility failure. It does **not** es
 | High | Large native payload | Native libraries are about 80.8% of the historical baseline APK. Audit consumers and backends before removal. |
 | High | Model payload provenance | Archive-name scan found no obvious common model-weight files; inspect AARs, generated assets, and renamed payloads. |
 | High | Device validation | No physical-device test yet; validate core AI, storage/security, and accelerator behavior. |
-| Medium | Manifest SDK declaration | Manifest explicitly says compile/target 36 while Gradle uses compile 37.1 / target 37. Inspect merged manifest. |
-| Medium | Release signing | Release currently uses debug signing. Do not publish this as a production build. |
+| Medium | Manifest SDK declaration | Manifest explicitly says compile/target 36 while Gradle uses compile 37.1 / target 37. Effective merged values have not been verified. |
+| Medium | Release signing | Release currently uses debug signing. Root README describes upstream release signing and must not be read as proof that this fork's release is production-signed. Do not publish this build as a production release. |
+| Medium | README accuracy | Root README describes upstream v3.5.8, Android 13+, and PQC-signed releases, while current fork Gradle values are 1.0.12/code 26, min SDK 35, and debug signing. A fork-specific notice is required; feature claims still need source verification. |
 | Medium | R8/resource shrinking | Enabled in the optimization branch; verify keep rules and runtime paths after a successful build. |
 | Medium | OpenSSL warning | cpp-httplib reports HTTPS disabled. Trace whether Box uses that code path; do not weaken security. |
 | Low | AGP deprecations / C++ warnings | Review after size and correctness priorities. |
 
 ## Recommended next task
 
-1. Determine a safe way to build the unchanged `main` baseline with the current toolchain, or use the already measured historical baseline with clearly documented environment differences.
-2. Run the candidate build independently on `optimize/apk-size-audit`.
+1. Inspect the detailed log for latest run #52980152571 and establish the current baseline failure cause.
+2. Decide whether to repair the audit workflow in a CI-only way or compare the candidate against the historical baseline with environment differences clearly documented.
+3. Run the candidate build independently on `optimize/apk-size-audit`.
 3. Inspect R8 output and packaged native libraries; verify no required JNI/reflection paths were stripped.
 4. Test local inference and QNN/LiteRT acceleration on supported physical hardware before considering Qualcomm library removal.
 5. Record comparable APK sizes and environment details.
