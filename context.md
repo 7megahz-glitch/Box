@@ -32,6 +32,14 @@ The README describes Box as a broad on-device AI suite, including local chat, GG
 
 ## 3. Repository layout
 
+### Branch policy
+
+- Active development branch: `optimize/apk-size-audit`.
+- Reference/backup branch: `main`; preserve it unchanged during optimization work.
+- The one-way merge of `main` into `optimize/apk-size-audit` was completed in PR #1 on 2026-12-31. The merge commit is `f2bb5a569c9ebfd4e87dd6ac87c26d70c23c1db2`.
+- Keep future optimization work on `optimize/apk-size-audit`. Do not change the GitHub default branch without explicit user approval.
+
+
 - Fork: 7megahz-glitch/Box
 - Upstream: jegly/Box
 - Android Gradle root: Android/src

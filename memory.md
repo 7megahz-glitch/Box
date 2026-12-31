@@ -17,6 +17,12 @@ This file contains durable project decisions and working preferences only. It is
 - Be concise, direct, and explicit about uncertainty and tests not performed.
 - Keep project documentation synchronized after every implementation/configuration/build/workflow change.
 
+## Branch policy
+
+- Perform active Box development and APK optimization on `optimize/apk-size-audit`.
+- Preserve `main` as the reference/backup branch; do not change it during optimization work without explicit authorization.
+- Do not change the GitHub default branch unless explicitly approved.
+
 ## Scope clarification
 
 The Quick Settings tile request in older conversation history belongs to the separate Windscribe Zero project, not Box. Do not implement that tile in Box unless the user explicitly changes this decision.

@@ -30,53 +30,6 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Patch baseline for Kotlin 2.5 compiler DSL
-        working-directory: baseline/Android/src
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          for relative in (
-              "app/build.gradle.kts",
-              "smollm/build.gradle.kts",
-              "stablediffusion/build.gradle.kts",
-              "whisper/build.gradle.kts",
-          ):
-              path = Path(relative)
-              source = path.read_text()
-              pattern = re.compile(
-                  r'(?m)^(?P<indent>[ \t]*)kotlinOptions \{\n'
-                  r'(?P=indent)    jvmTarget = "11"\n'
-                  r'(?P=indent)(?P<extra>    freeCompilerArgs \+= "-Xcontext-receivers"\n)?'
-                  r'(?P=indent)\}'
-              )
-
-              def replacement(match):
-                  indent = match.group("indent")
-                  extra = (
-                      f"{indent}    freeCompilerArgs.add(\"-Xcontext-receivers\")\n"
-                      if match.group("extra") else ""
-                  )
-                  return (
-                      f"{indent}kotlin {{\n"
-                      f"{indent}  compilerOptions {{\n"
-                      f"{indent}    jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11\n"
-                      f"{extra}"
-                      f"{indent}  }}\n"
-                      f"{indent}}}"
-                  )
-
-              updated, count = pattern.subn(replacement, source)
-              if count != 1:
-                  raise SystemExit(
-                      f"Expected one legacy Kotlin options block in {relative}; found {count}"
-                  )
-              path.write_text(updated)
-          PY
-
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -104,15 +57,40 @@ jobs:
           test -n "$apk"
           cp "$apk" "$RUNNER_TEMP/candidate.apk"
 
-      - name: Verify Qualcomm QNN is absent from candidate APK
+      - name: Report Qualcomm LiteRT/QNN packaging
         shell: bash
         run: |
           set -euo pipefail
-          if unzip -Z1 "$RUNNER_TEMP/candidate.apk" | grep -E '(^|/)lib(Qnn[^/]*|LiteRt(CompilerPlugin|Dispatch)_Qualcomm)\.so$'; then
-            echo "::error::Qualcomm QNN native libraries remain in the candidate APK."
-            exit 1
+          qnn_entries="$(unzip -Z1 "$RUNNER_TEMP/candidate.apk" | grep -E '(^|/)lib(Qnn[^/]*|LiteRt(CompilerPlugin|Dispatch)_Qualcomm)\.so
+      - name: Measure APK contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          for label in baseline candidate; do
+            apk="$RUNNER_TEMP/$label.apk"
+            echo "## $label release APK" >> "$GITHUB_STEP_SUMMARY"
+            bytes="$(stat -c '%s' "$apk")"
+            awk -v bytes="$bytes" 'BEGIN { printf "- APK size: %d bytes (%.2f MiB)\n", bytes, bytes / 1048576 }' >> "$GITHUB_STEP_SUMMARY"
+            echo '### Largest packaged entries' >> "$GITHUB_STEP_SUMMARY"
+            unzip -l "$apk" | awk 'NF >= 4 && $4 !~ /^(Name|----|Archive:)/ {print $1 " " $4}' | sort -nr | head -25 >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload measured APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-apk-size-audit
+          path: |
+            ${{ runner.temp }}/baseline.apk
+            ${{ runner.temp }}/candidate.apk
+          if-no-files-found: error
+ || true)"
+          if [ -n "$qnn_entries" ]; then
+            echo "- Qualcomm LiteRT/QNN libraries: present (retained pending compatibility validation)" >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' "$qnn_entries" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Qualcomm LiteRT/QNN libraries: absent" >> "$GITHUB_STEP_SUMMARY"
           fi
-          echo "- Qualcomm QNN libraries: absent" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Measure APK contents
         shell: bash

@@ -18,6 +18,7 @@ The live source, build files, workflow logs, and test results always take preced
 
 - Work only on this Box repository: https://github.com/7megahz-glitch/Box.
 - Inspect the current branch, latest commit, changed files, and repository state before editing. Never assume a previous checkout or commit is current.
+- Use `optimize/apk-size-audit` as the active development branch. Treat `main` as the preserved reference/backup branch; do not modify it unless the user explicitly authorizes a specific change. Do not change the repository default branch without explicit approval.
 - Do not use CodeAssist unless the user explicitly requests it.
 - Do not confuse Box with the separate Windscribe Zero project. The Quick Settings tile discussed in older conversations belongs to Windscribe Zero, not Box.
 - Preserve the existing application and architecture. Do not rewrite the app or replace local inference with cloud services.

@@ -18,3 +18,13 @@ Record meaningful repository changes, including documentation changes. Keep entr
 - Successful ARM64 CI run: [#12](https://github.com/7megahz-glitch/Box/actions/runs/52930125681).
 - Baseline APK: 401,350,790 bytes (382.76 MiB), 41 ARM64 native libraries.
 - Full baseline: [BASELINE.md](BASELINE.md).
+
+
+## 2026-12-31 — Main integration and audit workflow correction
+
+- Merged `main` into `optimize/apk-size-audit` through [PR #1](https://github.com/7megahz-glitch/Box/pull/1); merge commit: `f2bb5a569c9ebfd4e87dd6ac87c26d70c23c1db2`.
+- Kept `main` unchanged as the reference/backup branch.
+- Restored all 15 Qualcomm LiteRT/QNN native libraries on the optimization branch pending compatibility validation; no removal is considered verified.
+- Updated the APK audit workflow to stop rewriting Kotlin DSL and to report Qualcomm library packaging rather than failing solely because the libraries are present.
+- Updated branch policy and current status documentation. The repository default branch remains `main` pending successful optimization validation.
+- Post-merge candidate build and APK comparison remain pending.
