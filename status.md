@@ -2,91 +2,87 @@
 
 **Last updated:** 2026-12-31  
 **Repository:** 7megahz-glitch/Box  
-**Active branch:** optimize/apk-size-audit  
-**Documentation created against repository head:** 75c4448f9582c9c18ae6b9d024aea5d34a653bc2
+**Active branch:** optimize/apk-size-audit
 
-## Branch integration (2026-12-31)
+## Branch integration
 
 - PR #1 merged `main` into `optimize/apk-size-audit`: https://github.com/7megahz-glitch/Box/pull/1.
 - Merge commit: `f2bb5a569c9ebfd4e87dd6ac87c26d70c23c1db2`.
-- `main` remains unchanged at `a0cadd1d0e884b2daaab4211cc4a70d86abe2cc1` and is retained as the reference/backup branch.
+- `main` remains the reference/backup branch. Do not modify it during optimization work.
 - Restored the 15 Qualcomm LiteRT/QNN native libraries on the optimization branch. They remain packaged pending compatibility validation; no accelerator-removal decision has been made.
-- The repository default branch remains `main`; changing it is deferred until the optimized branch builds and is validated.
+- The repository default branch remains `main`; changing it requires explicit user approval.
 
-## Current verified state
+## Historical ARM64 baseline
 
-**ARM64 CI release build passed.**
-
-- Successful workflow: [Run #12](https://github.com/7megahz-glitch/Box/actions/runs/52930125681).
-- Source commit built: 4eed2fb243df3d4a3348991e407e4f0751cf2d3d.
-- Gradle task: :app:assembleRelease.
+- Successful historical workflow: [Run #12](https://github.com/7megahz-glitch/Box/actions/runs/52930125681).
+- Source commit built: `4eed2fb243df3d4a3348991e407e4f0751cf2d3d`.
+- Gradle task: `:app:assembleRelease`.
 - APK size: **401,350,790 bytes (382.76 MiB)**.
 - APK contains 41 native libraries under arm64-v8a only.
-- APK ZIP integrity and ABI checks passed.
-- Full measurements: BASELINE.md.
+- ZIP integrity and ABI checks passed.
+- Full historical measurements: [BASELINE.md](BASELINE.md).
 
-**Important build caveat:** CI temporarily converts kotlinOptions to the newer Kotlin compiler DSL in all four module build scripts on the runner. These edits are not committed. The CI result verifies the runner's transformed build, not a clean local build of the checked-in Gradle scripts without that compatibility step.
+This is a historical main-branch measurement, not a post-merge candidate measurement.
 
-## Confirmed build fixes already present
+## Current optimization branch configuration
 
-The baseline records these completed fixes:
+- R8/minification: enabled in `Android/src/app/build.gradle.kts`.
+- Resource shrinking: enabled.
+- ABI filter: `arm64-v8a`.
+- Release signing: debug signing configuration; not production-ready.
+- Qualcomm LiteRT/QNN libraries remain included pending runtime and compatibility validation.
 
-1. Android SDK package mismatch corrected for API 37.1.
-2. Kotlin metadata parser constraint added for the Hilt/KAPT compatibility issue.
-3. Missing Material 3 ExposedDropdownMenu import added.
-4. CI trigger expanded to cover Android/src/** and .gitmodules.
-5. APK verification now searches the workspace rather than assuming a fixed output directory.
+## Latest audit workflow result
 
-Do not reapply these fixes without inspecting current source and reproducing a failure.
+**Failed before the candidate build.**
 
-## Current optimization validation
+- Workflow run: https://github.com/7megahz-glitch/Box/actions/runs/52979664268
+- Job: `compare-release-apks`.
+- Baseline checkout and candidate checkout both completed.
+- The baseline `main` build failed during Kotlin Gradle script compilation in `Android/src/app/build.gradle.kts` at lines 67–68:
+  - `jvmTarget = "11"`
+  - `freeCompilerArgs += "-Xcontext-receivers"`
+- The compiler reports both properties as deprecated DSL members and treats the script compilation diagnostics as errors.
+- Candidate build, APK measurement, and artifact upload were skipped.
+- No APK artifacts were produced by this run.
 
-- R8/minification and resource shrinking are enabled in the optimization branch; ARM64 ABI filtering is configured.
-- The previous APK audit workflow expected a legacy `kotlinOptions` block that no longer exists. The first replacement also contained incorrectly escaped GitHub expressions; this has now been corrected. The next CI run will validate the workflow and both builds.
-- The Qualcomm check now reports packaged libraries instead of failing on their presence; they remain included pending compatibility verification.
-- A post-merge candidate APK build and size comparison are pending the corrected workflow run.
+This is a baseline-branch build-script compatibility failure. It does **not** establish whether the optimization candidate builds successfully. The historical successful baseline workflow used a temporary Kotlin DSL conversion; the current audit workflow intentionally builds checked-in scripts without that conversion.
 
 ## Not verified
 
+- A clean build of the current optimization branch using the latest audit workflow.
+- A comparable post-merge baseline/candidate APK size result.
 - Physical-device installation and runtime behavior.
-- Model import/download and offline inference after the latest build.
-- QNN/LiteRT acceleration on target hardware.
+- Model import/download and offline inference after the optimization changes.
+- QNN/LiteRT acceleration on supported physical hardware.
 - Encrypted history and biometric behavior after the latest build.
 - End-to-end behavior of all Box AI/media features.
 - Automated test execution; no test source directories were found in the inspected tree.
-- A local build without the CI-only Kotlin DSL migration.
 - Whether the cpp-httplib OpenSSL warning affects any Box-used code path.
 
 ## Known issues / audit items
 
 | Priority | Item | Current evidence / action |
 |---|---|---|
-| High | Large native payload | Native libraries are about 80.8% of APK. Audit consumers and backends before removal. |
+| High | Build pipeline | Current comparison workflow is blocked by deprecated Kotlin DSL in the main baseline. Resolve the baseline build path without changing main unless explicitly authorized. |
+| High | Large native payload | Native libraries are about 80.8% of the historical baseline APK. Audit consumers and backends before removal. |
 | High | Model payload provenance | Archive-name scan found no obvious common model-weight files; inspect AARs, generated assets, and renamed payloads. |
 | High | Device validation | No physical-device test yet; validate core AI, storage/security, and accelerator behavior. |
-| Medium | Kotlin Gradle DSL compatibility | CI applies temporary runner-only conversion. Establish a supported committed build path without broad unrelated migration. |
 | Medium | Manifest SDK declaration | Manifest explicitly says compile/target 36 while Gradle uses compile 37.1 / target 37. Inspect merged manifest. |
 | Medium | Release signing | Release currently uses debug signing. Do not publish this as a production build. |
-| Medium | R8 | Release minification is disabled; enable only with keep rules and runtime verification. |
+| Medium | R8/resource shrinking | Enabled in the optimization branch; verify keep rules and runtime paths after a successful build. |
 | Medium | OpenSSL warning | cpp-httplib reports HTTPS disabled. Trace whether Box uses that code path; do not weaken security. |
 | Low | AGP deprecations / C++ warnings | Review after size and correctness priorities. |
 
 ## Recommended next task
 
-1. Complete the post-merge ARM64 baseline/candidate CI comparison.
-2. Inspect R8 output and packaged native libraries; verify no required JNI/reflection paths were stripped.
-3. Test local inference and QNN/LiteRT acceleration on supported physical hardware before considering Qualcomm library removal.
-4. Compare APK sizes against the immutable main baseline using the same build environment.
+1. Determine a safe way to build the unchanged `main` baseline with the current toolchain, or use the already measured historical baseline with clearly documented environment differences.
+2. Run the candidate build independently on `optimize/apk-size-audit`.
+3. Inspect R8 output and packaged native libraries; verify no required JNI/reflection paths were stripped.
+4. Test local inference and QNN/LiteRT acceleration on supported physical hardware before considering Qualcomm library removal.
+5. Record comparable APK sizes and environment details.
 
-
-Start with a source-backed APK size audit, not immediate removals:
-
-1. Inspect model packaging paths, app assets, AAR contents, generated resources, and dependency artifacts.
-2. Map each of the 41 native libraries to its source module, JNI/load references, feature, and supported accelerator/device.
-3. Identify the largest safe reduction candidates and quantify their exact APK contribution.
-4. Present any functionality trade-off before removing a backend or feature.
-
-Do not change source until the audit establishes a safe minimal change.
+Do not change Android source merely to bypass the current workflow failure. First establish the smallest safe CI-only correction and preserve `main`.
 
 ## Documentation maintenance
 
@@ -94,4 +90,4 @@ After each implementation/configuration/dependency/build/workflow change:
 - Update this file with verified state and tests.
 - Add a dated entry to CHANGELOG.md.
 - Update context.md and memory.md when their durable facts or decisions change.
-- Keep the baseline report immutable as a historical measurement; add a new baseline section/report for later comparable builds.
+- Keep BASELINE.md as a historical measurement; add a new dated comparison rather than overwriting its original results.
