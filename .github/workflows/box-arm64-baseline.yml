@@ -1,0 +1,209 @@
+name: Box ARM64 release baseline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/box-arm64-baseline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Box repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          sdkmanager "platforms;android-36" "platforms;android-37" "ndk;27.2.12479018" "cmake;3.22.1"
+          yes | sdkmanager --licenses >/dev/null
+
+      - name: Prepare temporary Kotlin compiler DSL compatibility
+        working-directory: Android/src
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = (
+              "app/build.gradle.kts",
+              "smollm/build.gradle.kts",
+              "stablediffusion/build.gradle.kts",
+              "whisper/build.gradle.kts",
+          )
+          for relative in files:
+              path = Path(relative)
+              lines = path.read_text().splitlines(keepends=True)
+              output = []
+              i = 0
+              replacements = 0
+              while i < len(lines):
+                  line = lines[i]
+                  match = re.match(r'^(?P<indent>[ \\t]*)kotlinOptions\\s*\\{\\s*$', line.rstrip("\\n"))
+                  if not match:
+                      output.append(line)
+                      i += 1
+                      continue
+
+                  indent = match.group("indent")
+                  body = []
+                  i += 1
+                  while i < len(lines) and lines[i].strip() != "}":
+                      body.append(lines[i])
+                      i += 1
+                  if i >= len(lines):
+                      raise SystemExit(f"Unclosed kotlinOptions block in {relative}")
+                  i += 1
+
+                  jvm = None
+                  args = []
+                  for item in body:
+                      target = re.search(r'jvmTarget\\s*=\\s*"([0-9]+)"', item)
+                      if target:
+                          jvm = target.group(1)
+                      arg = re.search(r'freeCompilerArgs\\s*\\+=\\s*"([^"]+)"', item)
+                      if arg:
+                          args.append(arg.group(1))
+                  if not jvm:
+                      raise SystemExit(f"Missing jvmTarget in {relative}")
+                  output.append(f"{indent}kotlin {{\\n")
+                  output.append(f"{indent}  compilerOptions {{\\n")
+                  output.append(f"{indent}    jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_{jvm}\\n")
+                  for arg in args:
+                      output.append(f"{indent}    freeCompilerArgs.add(\\"{arg}\\")\\n")
+                  output.append(f"{indent}  }}\\n")
+                  output.append(f"{indent}}}\\n")
+                  replacements += 1
+
+              if replacements != 1:
+                  raise SystemExit(f"Expected one kotlinOptions block in {relative}; found {replacements}")
+              path.write_text("".join(output))
+              print(f"Temporarily migrated {relative}")
+          PY
+
+      - name: Build ARM64 release APK
+        working-directory: Android/src
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace -Pandroid.newDsl=false -Pandroid.injected.build.abi=arm64-v8a :app:assembleRelease 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Verify and measure APK
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find Android/src/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$apk"
+          mkdir -p audit
+          cp "$apk" audit/Box-arm64-v8a-release.apk
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+
+          apk = Path("audit/Box-arm64-v8a-release.apk")
+          with ZipFile(apk) as z:
+              entries = [i for i in z.infolist() if not i.is_dir()]
+              native = [i for i in entries if i.filename.startswith("lib/") and i.filename.endswith(".so")]
+              abis = sorted({i.filename.split("/")[1] for i in native if len(i.filename.split("/")) > 2})
+              if not native:
+                  raise SystemExit("No native libraries found in APK")
+              if abis != ["arm64-v8a"]:
+                  raise SystemExit(f"Expected ARM64-only APK; found ABI set: {abis}")
+
+              groups = {}
+              for item in entries:
+                  if item.filename.startswith("lib/"):
+                      category = "Native libraries"
+                  elif item.filename.startswith("assets/"):
+                      category = "Assets"
+                  elif item.filename.startswith("res/"):
+                      category = "Resources"
+                  elif item.filename.startswith("classes") and item.filename.endswith(".dex"):
+                      category = "DEX bytecode"
+                  elif item.filename.startswith("META-INF/"):
+                      category = "Metadata and signatures"
+                  else:
+                      category = "Other"
+                  group = groups.setdefault(category, [0, 0, 0])
+                  group[0] += 1
+                  group[1] += item.file_size
+                  group[2] += item.compress_size
+
+              lines = [
+                  "# Box ARM64 Release APK Baseline",
+                  "",
+                  f"- Source commit: `{os.environ.get('GITHUB_SHA', 'unknown')}`",
+                  f"- Workflow run: [{os.environ.get('GITHUB_RUN_ID', 'unknown')}](https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')})",
+                  "- Project: `Android/src`",
+                  "- Task: `:app:assembleRelease`",
+                  "- ABI verified from APK entries: `arm64-v8a` only",
+                  f"- APK size: **{apk.stat().st_size:,} bytes ({apk.stat().st_size / 1048576:.2f} MiB)**",
+                  "",
+                  "## APK contents by category",
+                  "",
+                  "| Category | Files | Uncompressed | Compressed |",
+                  "|---|---:|---:|---:|",
+              ]
+              for category, (count, raw, packed) in sorted(groups.items()):
+                  lines.append(f"| {category} | {count} | {raw:,} bytes | {packed:,} bytes |")
+              lines += ["", "## Native libraries", "", "| Library | Uncompressed | Compressed |", "|---|---:|---:|"]
+              for item in sorted(native, key=lambda x: x.filename):
+                  lines.append(f"| `{item.filename}` | {item.file_size:,} bytes | {item.compress_size:,} bytes |")
+              lines += [
+                  "",
+                  "## Build configuration",
+                  "",
+                  "- Variant: `release`",
+                  "- ABI: `arm64-v8a` (verified from APK)",
+                  "- Gradle command: `./gradlew --no-daemon --stacktrace -Pandroid.newDsl=false -Pandroid.injected.build.abi=arm64-v8a :app:assembleRelease`",
+                  "- JDK: Temurin 21",
+                  "- Android SDK platforms: 36 and 37",
+                  "- NDK: 27.2.12479018",
+                  "- CMake: 3.22.1",
+                  "- Kotlin DSL compatibility conversion: temporary runner-only edits; repository source was not changed",
+                  "",
+                  "## Warnings and errors",
+                  "",
+                  "See `build.log` in this artifact for complete Gradle output.",
+                  "",
+                  "### Warning lines",
+              ]
+              log = Path("build.log").read_text(errors="replace") if Path("build.log").exists() else ""
+              warnings = [line for line in log.splitlines() if "warning" in line.lower()]
+              lines.extend([f"- `{line.strip()}`" for line in warnings[:100]] or ["- No warning lines detected."])
+              lines += ["", "### Errors", "- No build errors; the release build and APK verification completed successfully."]
+              Path("audit/BASELINE.md").write_text("\\n".join(lines) + "\\n")
+          PY
+
+      - name: Upload APK and baseline report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: box-arm64-release-baseline
+          path: |
+            audit/
+            build.log
+          if-no-files-found: warn
+          retention-days: 30
