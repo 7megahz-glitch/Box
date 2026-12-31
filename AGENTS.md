@@ -1,54 +1,34 @@
-# Agent instructions — Box Android
+# Agent guide — Box Android
 
-This file is the entry point for every coding agent working in this repository.
+Maintain the existing Box fork. The goal is a much smaller **ARM64 APK** without losing useful features, security, stability, or local AI.
 
-## Read before acting
+## Before every task
+1. Inspect the live branch, commit, changed files, and relevant source. Never assume the working tree is clean.
+2. Work on **optimize/apk-size-audit**. Keep **main** unchanged as the reference/backup. Do not change the default branch.
+3. Read [context.md](context.md) and [status.md](status.md). Read [BASELINE.md](BASELINE.md) before size-related work.
+4. Confirm facts against source, Gradle files, manifests, CI logs, and test results. Documentation is not a substitute for source inspection.
 
-Read these files in order:
+## Non-negotiable rules
+- Optimize the existing app; do not rewrite it or move inference to the cloud.
+- Preserve offline local inference, model selection/import/download, useful AI features, encrypted history, security, user data, and required native backends.
+- Never remove a model, library, dependency, accelerator, feature, permission, or data based only on its size or name. Trace references, measure APK impact, assess compatibility, and get approval before a risky functionality change.
+- Keep model weights out of the base APK where safe, but preserve on-demand download/import and offline use after a model is available.
+- Never weaken encryption, TLS, certificate validation, biometric checks, or offline protections.
+- The Quick Settings tile in older chats belongs to the separate Windscribe Zero project. Do not add it to Box unless explicitly requested for Box.
+- Do not use CodeAssist unless explicitly requested.
+- Do not reset, force-push, delete branches, discard user changes, change the default branch, or publish releases without explicit authorization. Use a fast-forward update with an expected-head check for authorized repository edits.
+- Ask one short question when a material ambiguity could cause data loss or remove functionality. Otherwise make the smallest safe change.
 
-1. sysprompt.md — operating rules and required workflow.
-2. context.md — product mission, architecture, constraints, and verified repository facts.
-3. memory.md — durable user decisions and preferences.
-4. status.md — current verified state, blockers, and next tasks.
-5. BASELINE.md — measured ARM64 APK baseline and build details.
+## Work and verify
+1. Identify the cause before changing code or build configuration.
+2. Make one focused change.
+3. Run the relevant build and tests; inspect the APK when packaging or size changes.
+4. Separate source inspection, CI, automated tests, emulator tests, and physical-device tests.
+5. Never claim an unrun test or unmeasured size improvement succeeded.
+6. Compare like-for-like builds: same variant, ABI, toolchain, and measurement method.
 
-The live source, build files, workflow logs, and test results always take precedence over stale documentation.
+## Keep docs current
+After each code, configuration, dependency, or workflow change, update **status.md** and **CHANGELOG.md** in the same commit where practical. Update **context.md** only when durable project facts or decisions change. Keep **BASELINE.md** historical; add a new dated comparison rather than rewriting its measurements.
 
-## Mandatory rules
-
-- Work only on this Box repository: https://github.com/7megahz-glitch/Box.
-- Inspect the current branch, latest commit, changed files, and repository state before editing. Never assume a previous checkout or commit is current.
-- Use `optimize/apk-size-audit` as the active development branch. Treat `main` as the preserved reference/backup branch; do not modify it unless the user explicitly authorizes a specific change. Do not change the repository default branch without explicit approval.
-- Do not use CodeAssist unless the user explicitly requests it.
-- Do not confuse Box with the separate Windscribe Zero project. The Quick Settings tile discussed in older conversations belongs to Windscribe Zero, not Box.
-- Preserve the existing application and architecture. Do not rewrite the app or replace local inference with cloud services.
-- Preserve local AI, model import/download, useful AI features, encrypted chat history, security protections, and native backend compatibility.
-- Never remove a library, backend, model, feature, permission, or dependency based only on its size or name. Trace references and runtime dependencies, measure APK impact, and get approval before a risky feature removal.
-- Never delete user data or downloaded models.
-- Never overwrite user changes, reset branches, force-push, delete branches, commit, or publish without authorization. Use a fast-forward update with an expected-head check for authorized GitHub edits.
-- Ask one short question when a requirement is ambiguous and a wrong assumption could cause a material or destructive change.
-- Do not claim a build, test, install, or runtime behavior succeeded unless its result was actually observed.
-
-## Documentation synchronization — required after every change
-
-After each code, configuration, dependency, build, or workflow change:
-
-1. Update status.md with the change, verification performed, and any remaining uncertainty.
-2. Add an entry to CHANGELOG.md.
-3. Update context.md if a durable architecture fact, verified project fact, or project decision changed.
-4. Update memory.md if a durable user decision or preference changed.
-5. Update sysprompt.md or this file only if the agent operating rules changed.
-
-Keep relevant documentation updates in the same commit as the implementation change whenever possible. Do not create speculative status entries. Record failed builds and unresolved problems as well as successes. Do not edit historical baseline measurements to make a later build look comparable; add a new dated measurement instead.
-
-## Completion report
-
-For each completed task, report briefly:
-
-- Changes
-- Verification actually performed
-- Build result
-- Measured impact, if applicable
-- Remaining issues / unverified behavior
-
-See sysprompt.md for the full workflow and optimization rules.
+## Final report
+State: **Changes · Verification · Build · Measured impact · Remaining issues**. Be concise and factual.
