@@ -42,7 +42,7 @@ Do not reapply these fixes without inspecting current source and reproducing a f
 ## Current optimization validation
 
 - R8/minification and resource shrinking are enabled in the optimization branch; ARM64 ABI filtering is configured.
-- The previous APK audit workflow expected a legacy `kotlinOptions` block that no longer exists. A first workflow correction was malformed and failed before creating a job; the workflow has now been replaced with a clean version that uses the checked-in Kotlin DSL without source rewriting.
+- The previous APK audit workflow expected a legacy `kotlinOptions` block that no longer exists. The first replacement also contained incorrectly escaped GitHub expressions; this has now been corrected. The next CI run will validate the workflow and both builds.
 - The Qualcomm check now reports packaged libraries instead of failing on their presence; they remain included pending compatibility verification.
 - A post-merge candidate APK build and size comparison are pending the corrected workflow run.
 

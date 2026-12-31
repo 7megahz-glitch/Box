@@ -36,3 +36,9 @@ Record meaningful repository changes, including documentation changes. Keep entr
 - Removed the obsolete runner-only Kotlin DSL rewrite step.
 - Changed Qualcomm LiteRT/QNN validation from a removal assertion to an inventory report, preserving the backend until compatibility is verified.
 - CI verification of the corrected workflow is pending.
+
+
+## 2026-12-31 — Correct workflow expression escaping
+
+- Corrected GitHub Actions expression and shell-regex escaping in the APK audit workflow after the initial replacement failed before job creation.
+- The next workflow run is the first valid verification attempt for the merged candidate.
