@@ -46,3 +46,13 @@ Record meaningful repository changes, including documentation changes. Keep entr
 - Updated context.md to reflect the current optimization-branch R8/resource-shrinking configuration and distinguish the historical baseline from the unverified candidate.
 - Updated status.md with the exact failure, verification limits, and next steps.
 - Documentation-only change. No Android source, build configuration, workflow, or branch contents outside these Markdown files were changed by this update.
+
+
+## 2026-12-31 — Documentation consistency audit
+
+- Rechecked the repository Markdown inventory and current optimization-branch Gradle/manifest configuration.
+- Updated `status.md` to identify the latest audit run (#52980152571), distinguish its confirmed skipped candidate build from the earlier diagnostic failure, and preserve uncertainty about the latest run's exact error.
+- Updated `context.md` to document the verified fork-versus-upstream README mismatch and the unresolved manifest/Gradle SDK discrepancy.
+- Added a fork-specific notice to the root README so upstream release claims are not mistaken for this branch's build state.
+- Kept `BASELINE.md` unchanged because it records a historical `main` build; its R8-disabled and build-configuration values are not current optimization-branch values.
+- No Android source, Gradle configuration, dependencies, or workflow files were changed. No build or tests were run as part of this documentation audit.
