@@ -1,3 +1,5 @@
+> **Fork / optimization-branch status (2026-12-31):** This repository is a fork of [jegly/Box](https://github.com/jegly/Box). The documentation below largely describes upstream Box releases and may not match this fork's current source. In particular, the checked-in app configuration on `optimize/apk-size-audit` is version **1.0.12 (versionCode 26)**, **min SDK 35**, **compile SDK API 37.1**, and **target SDK 37**; its release build currently uses the **debug signing configuration**. The README's upstream v3.5.8, Android 13+, and post-quantum release-signing claims are not verified for this fork. The optimization candidate has not yet produced a verified APK in the current audit workflow. See [context.md](context.md), [status.md](status.md), and [BASELINE.md](BASELINE.md) for branch-specific facts and measurements.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/jegly/Box/main/images/b02_catppuccin-mocha.svg" alt="Box Header" width="84%" />
 </p>
