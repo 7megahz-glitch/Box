@@ -28,3 +28,11 @@ Record meaningful repository changes, including documentation changes. Keep entr
 - Updated the APK audit workflow to stop rewriting Kotlin DSL and to report Qualcomm library packaging rather than failing solely because the libraries are present.
 - Updated branch policy and current status documentation. The repository default branch remains `main` pending successful optimization validation.
 - Post-merge candidate build and APK comparison remain pending.
+
+
+## 2026-12-31 — APK audit workflow repair
+
+- Replaced the malformed audit workflow with a clean workflow that builds the current `main` baseline and the optimization candidate using checked-in Gradle scripts.
+- Removed the obsolete runner-only Kotlin DSL rewrite step.
+- Changed Qualcomm LiteRT/QNN validation from a removal assertion to an inventory report, preserving the backend until compatibility is verified.
+- CI verification of the corrected workflow is pending.
