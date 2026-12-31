@@ -48,7 +48,7 @@ Measurements will be recorded only from the actual generated APK. The workflow v
 | Gradle wrapper | `9.9.4-bin` |
 | Android Gradle Plugin | `9.5.3` |
 | Kotlin | `2.5.0` |
-| Compile SDK | `36` |
+| Compile SDK | `37.1` (API 37, minor API 1) |
 | Target SDK | `37` |
 | Minimum SDK | `35` |
 | Java source / target | `11` |
