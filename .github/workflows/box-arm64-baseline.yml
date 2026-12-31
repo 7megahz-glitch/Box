@@ -43,8 +43,8 @@ jobs:
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
           yes 2>/dev/null | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platforms;android-37.0" "ndk;27.2.12479018" "cmake;3.22.1"
-          test -d "$SDK_ROOT/platforms/android-37.0"
+          "$SDKMANAGER" --install "platforms;android-37.1" "ndk;27.2.12479018" "cmake;3.22.1"
+          test -d "$SDK_ROOT/platforms/android-37.1"
           test -d "$SDK_ROOT/ndk/27.2.12479018"
           test -d "$SDK_ROOT/cmake/3.22.1"
 
@@ -192,7 +192,7 @@ jobs:
                   "- ABI: `arm64-v8a` (verified from APK)",
                   "- Gradle command: `./gradlew --no-daemon --stacktrace -Pandroid.newDsl=false -Pandroid.injected.build.abi=arm64-v8a :app:assembleRelease`",
                   "- JDK: Temurin 21",
-                  "- Android SDK platform: 37.0 (API 37, minor API 0)",
+                  "- Android SDK platform: 37.1 (API 37, minor API 1)",
                   "- NDK: 27.2.12479018",
                   "- CMake: 3.22.1",
                   "- Kotlin DSL compatibility conversion: temporary runner-only edits; repository source was not changed",

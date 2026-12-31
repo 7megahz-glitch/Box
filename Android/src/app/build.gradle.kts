@@ -32,7 +32,7 @@ android {
   namespace = "com.google.ai.edge.gallery"
   compileSdk {
     version = release(37) {
-      minorApiLevel = 0
+      minorApiLevel = 1
     }
   }
 

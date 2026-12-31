@@ -7,7 +7,7 @@ android {
     namespace = "com.google.ai.edge.gallery.stablediffusion"
     compileSdk {
       version = release(37) {
-        minorApiLevel = 0
+        minorApiLevel = 1
       }
     }
     ndkVersion = "27.2.12479018"
