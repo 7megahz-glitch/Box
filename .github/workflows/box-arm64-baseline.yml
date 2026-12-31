@@ -5,10 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/box-arm64-baseline.yml'
-      - 'Android/src/app/build.gradle.kts'
-      - 'Android/src/smollm/build.gradle.kts'
-      - 'Android/src/stablediffusion/build.gradle.kts'
-      - 'Android/src/whisper/build.gradle.kts'
+      - '.gitmodules'
+      - 'Android/src/**'
   workflow_dispatch:
 
 permissions:
