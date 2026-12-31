@@ -83,7 +83,6 @@ The app module currently has dependencies for LiteRT/TFLite, CameraX, Room/SQLCi
 - `Android/README.md` is a 1.9 MB file beginning with a very large block-character payload rather than readable Markdown documentation. It is not used as project guidance and should not be edited or treated as a technical source without identifying its purpose.
 - The app Gradle file sets compile SDK API 37.1 and target SDK 37; min SDK is 35 and `abiFilters` includes `arm64-v8a`.
 - The checked-in `AndroidManifest.xml` still contains an explicit `<uses-sdk>` declaration with min SDK 35 but compile/target values of 36. This conflicts with the Gradle values. The merged manifest has not been inspected, so its effective behavior remains unverified. Do not infer the effective SDK values from the source manifest alone.
-- The README describes Box release versions around v3.5.8, while the app Gradle version is 1.0.12 / code 26. Determine the intended fork release/versioning scheme before modifying it.
 - Release currently uses debug signing. Do not treat this configuration as production-ready.
 
 ## 5. Verified ARM64 baseline
