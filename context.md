@@ -79,8 +79,10 @@ The app module currently has dependencies for LiteRT/TFLite, CameraX, Room/SQLCi
 
 ### Configuration discrepancies to investigate
 
-- The app Gradle file sets compile SDK API 37.1 and target SDK 37.
-- The checked-in AndroidManifest.xml still contains an explicit <uses-sdk> declaration with compile/target values of 36. Inspect the merged manifest and determine whether this stale declaration is ignored, overridden, or harmful before changing it.
+- The root `README.md` is not a reliable description of this fork's current build. It presents upstream Box v3.5.8/release information and links downloads to `jegly/Box`, while this branch's app Gradle configuration is version 1.0.12 / code 26, min SDK 35, and uses the debug signing configuration for release. The README also advertises Android 13+ and post-quantum release signing; neither is established for this branch. Treat its feature descriptions as upstream claims until traced to this fork's source.
+- `Android/README.md` is a 1.9 MB file beginning with a very large block-character payload rather than readable Markdown documentation. It is not used as project guidance and should not be edited or treated as a technical source without identifying its purpose.
+- The app Gradle file sets compile SDK API 37.1 and target SDK 37; min SDK is 35 and `abiFilters` includes `arm64-v8a`.
+- The checked-in `AndroidManifest.xml` still contains an explicit `<uses-sdk>` declaration with min SDK 35 but compile/target values of 36. This conflicts with the Gradle values. The merged manifest has not been inspected, so its effective behavior remains unverified. Do not infer the effective SDK values from the source manifest alone.
 - The README describes Box release versions around v3.5.8, while the app Gradle version is 1.0.12 / code 26. Determine the intended fork release/versioning scheme before modifying it.
 - Release currently uses debug signing. Do not treat this configuration as production-ready.
 
