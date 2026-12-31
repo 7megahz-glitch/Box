@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-12-31  
 **Repository:** https://github.com/7megahz-glitch/Box  
-**Branch:** main  
+**Active branch:** optimize/apk-size-audit  
 **Purpose:** Durable product, architecture, and verified-facts reference. Check the live repository before relying on any value below.
 
 ## 1. Mission
@@ -36,9 +36,8 @@ The README describes Box as a broad on-device AI suite, including local chat, GG
 
 - Active development branch: `optimize/apk-size-audit`.
 - Reference/backup branch: `main`; preserve it unchanged during optimization work.
-- The one-way merge of `main` into `optimize/apk-size-audit` was completed in PR #1 on 2026-12-31. The merge commit is `f2bb5a569c9ebfd4e87dd6ac87c26d70c23c1db2`.
+- The one-way merge of `main` into `optimize/apk-size-audit` was completed in PR #1 on 2026-12-31. Merge commit: `f2bb5a569c9ebfd4e87dd6ac87c26d70c23c1db2`.
 - Keep future optimization work on `optimize/apk-size-audit`. Do not change the GitHub default branch without explicit user approval.
-
 
 - Fork: 7megahz-glitch/Box
 - Upstream: jegly/Box
@@ -51,11 +50,9 @@ The README describes Box as a broad on-device AI suite, including local chat, GG
 - Native source projects are Git submodules declared in the root .gitmodules.
 - Main app uses Kotlin and Jetpack Compose.
 
-Repository root currently has README.md, BASELINE.md, Android/, .github/, skills/, and model allowlist files. No root agent instruction/context files existed before this documentation setup.
-
 ## 4. Verified repository/build facts
 
-Facts inspected on 2026-12-31:
+Facts inspected on 2026-12-31 on `optimize/apk-size-audit`:
 
 | Item | Observed value |
 |---|---|
@@ -73,7 +70,8 @@ Facts inspected on 2026-12-31:
 | NDK | 27.2.12479018 |
 | CMake | 3.22.1 |
 | CI JDK | Temurin 21 |
-| Release minification | Disabled |
+| Release minification (R8) | Enabled |
+| Release resource shrinking | Enabled |
 | Release signing | Debug signing config |
 | Requested personal build ABI | arm64-v8a |
 
@@ -84,27 +82,23 @@ The app module currently has dependencies for LiteRT/TFLite, CameraX, Room/SQLCi
 - The app Gradle file sets compile SDK API 37.1 and target SDK 37.
 - The checked-in AndroidManifest.xml still contains an explicit <uses-sdk> declaration with compile/target values of 36. Inspect the merged manifest and determine whether this stale declaration is ignored, overridden, or harmful before changing it.
 - The README describes Box release versions around v3.5.8, while the app Gradle version is 1.0.12 / code 26. Determine the intended fork release/versioning scheme before modifying it.
-- Release currently uses debug signing and has minification disabled. Do not treat this configuration as production-ready.
+- Release currently uses debug signing. Do not treat this configuration as production-ready.
 
 ## 5. Verified ARM64 baseline
 
-See BASELINE.md for the complete measured APK inventory and native library sizes.
-
-Latest verified baseline available in the repository:
+See BASELINE.md for the historical main-branch measurement.
 
 - Build: :app:assembleRelease.
-- Source commit used by the successful build: 4eed2fb243df3d4a3348991e407e4f0751cf2d3d.
-- GitHub Actions run #12: https://github.com/7megahz-glitch/Box/actions/runs/52930125681
+- Source commit used by the successful baseline build: 4eed2fb243df3d4a3348991e407e4f0751cf2d3d.
+- Successful historical GitHub Actions run: https://github.com/7megahz-glitch/Box/actions/runs/52930125681
 - APK size: **401,350,790 bytes (382.76 MiB)**.
 - Native libraries: **41**, all under lib/arm64-v8a/.
-- ABI archive check: ARM64 only.
-- ZIP integrity: passed.
-- Native libraries account for approximately 80.8% of APK size; DEX approximately 18.4%.
+- ABI archive check and ZIP integrity: passed.
 - No obvious model-weight files were identified by the baseline archive-name scan. This does not rule out model data embedded in renamed files, AARs, generated resources, or other payloads.
 - No src/test or src/androidTest test source directories were found in the inspected repository tree.
 - No emulator or physical-device testing was performed for this baseline.
 
-The successful CI workflow temporarily rewrites the four module kotlinOptions blocks to the newer Kotlin compiler DSL on the runner before building. Those compatibility edits are not committed source changes. The workflow build passing therefore does not prove that the checked-in Gradle scripts build unchanged in every local environment.
+The historical successful baseline workflow used temporary Kotlin DSL conversion on the runner. The current audit workflow no longer performs that conversion and is intended to test the checked-in build scripts directly. The historical successful run therefore does not establish that the current clean workflow can build both branches unchanged.
 
 ## 6. High-cost native payloads
 
@@ -126,7 +120,7 @@ The build log also reports that OpenSSL was not found for a cpp-httplib componen
 3. Preserve model selection/import/download while moving eligible model weights out of the base APK.
 4. Audit native libraries and accelerator backends against actual consumers and target-device support.
 5. Verify ABI packaging and eliminate only proven-unneeded architectures.
-6. Enable R8/resource shrinking with correct JNI, reflection, serialization, Hilt, and library keep rules.
+6. Validate R8/resource shrinking with correct JNI, reflection, serialization, Hilt, and library keep rules.
 7. Audit DEX, resources, assets, and dependencies.
 8. Test retained functionality on emulator and physical ARM64 hardware.
 9. Record comparable before/after APK measurements.
