@@ -154,11 +154,11 @@ jobs:
               lines = [
                   "# Box ARM64 Release APK Baseline",
                   "",
-                  f"- Source commit: `{os.environ.get('GITHUB_SHA', 'unknown')}`",
+                  f"- Source commit: \`{os.environ.get('GITHUB_SHA', 'unknown')}\`",
                   f"- Workflow run: [{os.environ.get('GITHUB_RUN_ID', 'unknown')}](https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')})",
-                  "- Project: `Android/src`",
-                  "- Task: `:app:assembleRelease`",
-                  "- ABI verified from APK entries: `arm64-v8a` only",
+                  "- Project: \`Android/src\`",
+                  "- Task: \`:app:assembleRelease\`",
+                  "- ABI verified from APK entries: \`arm64-v8a\` only",
                   f"- APK size: **{apk.stat().st_size:,} bytes ({apk.stat().st_size / 1048576:.2f} MiB)**",
                   "",
                   "## APK contents by category",
@@ -170,14 +170,14 @@ jobs:
                   lines.append(f"| {category} | {count} | {raw:,} bytes | {packed:,} bytes |")
               lines += ["", "## Native libraries", "", "| Library | Uncompressed | Compressed |", "|---|---:|---:|"]
               for item in sorted(native, key=lambda x: x.filename):
-                  lines.append(f"| `{item.filename}` | {item.file_size:,} bytes | {item.compress_size:,} bytes |")
+                  lines.append(f"| \`{item.filename}\` | {item.file_size:,} bytes | {item.compress_size:,} bytes |")
               lines += [
                   "",
                   "## Build configuration",
                   "",
-                  "- Variant: `release`",
-                  "- ABI: `arm64-v8a` (verified from APK)",
-                  "- Gradle command: `./gradlew --no-daemon --stacktrace -Pandroid.newDsl=false -Pandroid.injected.build.abi=arm64-v8a :app:assembleRelease`",
+                  "- Variant: \`release\`",
+                  "- ABI: \`arm64-v8a\` (verified from APK)",
+                  "- Gradle command: \`./gradlew --no-daemon --stacktrace -Pandroid.newDsl=false -Pandroid.injected.build.abi=arm64-v8a :app:assembleRelease\`",
                   "- JDK: Temurin 21",
                   "- Android SDK platforms: 36 and 37",
                   "- NDK: 27.2.12479018",
@@ -186,13 +186,13 @@ jobs:
                   "",
                   "## Warnings and errors",
                   "",
-                  "See `build.log` in this artifact for complete Gradle output.",
+                  "See build.log in this artifact for complete Gradle output.",
                   "",
                   "### Warning lines",
               ]
               log = Path("build.log").read_text(errors="replace") if Path("build.log").exists() else ""
               warnings = [line for line in log.splitlines() if "warning" in line.lower()]
-              lines.extend([f"- `{line.strip()}`" for line in warnings[:100]] or ["- No warning lines detected."])
+              lines.extend([f"- {line.strip()}" for line in warnings[:100]] or ["- No warning lines detected."])
               lines += ["", "### Errors", "- No build errors; the release build and APK verification completed successfully."]
               Path("audit/BASELINE.md").write_text("\\n".join(lines) + "\\n")
           PY
