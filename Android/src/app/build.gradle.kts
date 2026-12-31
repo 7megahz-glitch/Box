@@ -30,7 +30,11 @@ plugins {
 
 android {
   namespace = "com.google.ai.edge.gallery"
-  compileSdk = 36
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 1
+    }
+  }
 
   defaultConfig {
     applicationId = "com.box.gallery"
@@ -139,6 +143,10 @@ dependencies {
   implementation(libs.androidx.material3.adaptive.navigation.suite)
   implementation(libs.androidx.material3.window.size)
 
+  // Hilt 2.61 reads Kotlin metadata during KAPT; align its parser with the Kotlin compiler version.
+  constraints {
+    kapt(libs.kotlin.metadata.jvm)
+  }
   kapt(libs.hilt.android.compiler)
   testImplementation(libs.junit)
   androidTestImplementation(libs.androidx.junit)

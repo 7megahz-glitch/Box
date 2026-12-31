@@ -5,7 +5,11 @@ plugins {
 
 android {
     namespace = "com.google.ai.edge.gallery.smollm"
-    compileSdk = 36
+    compileSdk {
+      version = release(37) {
+        minorApiLevel = 1
+      }
+    }
     ndkVersion = "27.2.12479018"
 
     defaultConfig {

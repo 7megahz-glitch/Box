@@ -1,0 +1,20 @@
+# Agent and project change log
+
+Record meaningful repository changes, including documentation changes. Keep entries factual and link commits or CI runs when available.
+
+## 2026-12-31 — Agent project files created
+
+- Added root AGENTS.md as the coding-agent entry point.
+- Added sysprompt.md with the required inspection, implementation, verification, and safety workflow.
+- Added context.md with the Box mission, source layout, current build facts, optimization priorities, and known discrepancies.
+- Added memory.md with durable project decisions and the Windscribe Zero scope clarification.
+- Added status.md with the verified ARM64 build, baseline, limitations, and next audit task.
+- Established this changelog and the documentation synchronization policy.
+- No Android source, Gradle configuration, dependencies, or workflow files were changed in this documentation-only update.
+
+### Repository facts used
+
+- Repository head before this documentation change: 75c4448f9582c9c18ae6b9d024aea5d34a653bc2.
+- Successful ARM64 CI run: [#12](https://github.com/7megahz-glitch/Box/actions/runs/52930125681).
+- Baseline APK: 401,350,790 bytes (382.76 MiB), 41 ARM64 native libraries.
+- Full baseline: [BASELINE.md](BASELINE.md).
