@@ -1,46 +1,99 @@
-# Box Android APK Baseline
+# Box Android ARM64 Release APK Baseline
 
 **Audit date:** 2026-12-31  
 **Repository:** [7megahz-glitch/Box](https://github.com/7megahz-glitch/Box)  
 **Branch:** `main`  
-**Initial source snapshot:** `1760e46e0fca1a021f87fa61cbc3251ead2ab3b7`  
-**Current build candidate commit:** `1ea8b3a4bd5604eae4554da7aa6a95f32156ec14`  
+**Built source commit:** `4eed2fb243df3d4a3348991e407e4f0751cf2d3d`  
 **Android project:** `Android/src`  
 **Application module:** `:app`  
+**Namespace:** `com.google.ai.edge.gallery`  
 **Application ID:** `com.box.gallery`  
 **Version:** `1.0.12` (versionCode `26`)
 
-## Build status
+## Build result
 
-**Build in progress; no successful APK is verified yet.**
+<badge>Not used in report</badge>
 
-- Current workflow run: [Run #10](https://github.com/7megahz-glitch/Box/actions/runs/52926919218), commit `1ea8b3a4bd5604eae4554da7aa6a95f32156ec14`.
-- Checkout, JDK 21, Android SDK setup, and temporary Kotlin DSL compatibility steps passed.
-- The ARM64 release build is running. APK verification and measurements have not run.
-- Failure-log artifacts from earlier runs are not APK artifacts.
+**<span>PASS — ARM64 release APK built and verified.</span>**
 
-### Build blockers found and fixes applied
+- Workflow: [Run #12 — successful](https://github.com/7megahz-glitch/Box/actions/runs/52930125681)
+- Build task: `:app:assembleRelease`
+- Gradle result: `BUILD SUCCESSFUL`
+- APK verification: passed
+- APK artifact: [Download workflow artifact](https://github.com/7megahz-glitch/Box/actions/runs/52930125681/artifacts/18315407694)
+- ABI check: exactly `arm64-v8a`; no other native ABI found in the APK.
+- ZIP integrity: passed; no corrupt entries.
+- Automated app tests: no `src/test` or `src/androidTest` test sources were found.
+- Emulator or physical-device testing: not performed.
 
-1. **Android SDK package / compile API:** The plain `platforms;android-37` package request failed. Android dependencies also require API 37.1. The workflow now installs `platforms;android-37.1`, and all four Android modules compile against API 37.1. SDK setup passed on runs #8, #9, and #10.
-2. **Kotlin metadata in Hilt KAPT:** Kotlin 2.5.0 generated metadata that Hilt 2.61's processor could not parse (maximum supported 2.4.0). A version-catalog entry and KAPT-only dependency constraint now align `kotlin-metadata-jvm` with Kotlin 2.5.0. Run #9 advanced past KAPT into Kotlin source compilation, confirming this blocker is cleared.
-3. **Compose source compile error:** Run #9 failed because `ExposedDropdownMenu` was used without importing its Material 3 extension. The missing import has been added; run #10 is validating the fix.
-4. **Build trigger coverage:** The workflow previously watched only selected Gradle files, so source-only edits did not run CI. The path filter now covers `Android/src/**` and `.gitmodules`.
+## APK size and contents
 
-The workflow also uses updated major versions of checkout, setup-java, and upload-artifact actions, and validates that the requested SDK, NDK, and CMake packages exist after installation.
+**APK file size: 401,350,790 bytes (382.76 MiB).**
 
-## APK measurements
+| Category | Files | Uncompressed | Compressed |
+|---|---:|---:|---:|
+| Native libraries | 41 | 324,274,676 B | 324,274,676 B |
+| DEX bytecode | 6 | 74,027,568 B | 74,027,568 B |
+| Resources | 592 | 1,681,537 B | 737,436 B |
+| Assets | 51 | 660,284 B | 376,445 B |
+| Metadata and signatures | 136 | 359,204 B | 74,290 B |
+| Other | 59 | 1,498,784 B | 1,336,921 B |
 
-| Measurement | Result |
+Native libraries account for approximately **80.8%** of the APK; DEX bytecode accounts for approximately **18.4%**.
+
+### Native libraries
+
+All 41 libraries below are packaged under `lib/arm64-v8a/`. Sizes are uncompressed ZIP entry sizes; these entries are stored without compression.
+
+| Library | Size (bytes) |
 |---|---:|
-| ARM64 release APK | Pending |
-| APK file size | Pending |
-| Packaged content totals by category | Pending |
-| Native library names and sizes | Pending |
-| APK compressed / uncompressed entry sizes | Pending |
+| `libLiteRtCompilerPlugin_MediaTek.so` | 492,784 |
+| `libLiteRtCompilerPlugin_Qualcomm.so` | 679,176 |
+| `libLiteRtDispatch_GoogleTensor.so` | 409,920 |
+| `libLiteRtDispatch_MediaTek.so` | 409,728 |
+| `libLiteRtDispatch_Qualcomm.so` | 476,880 |
+| `libQnnHtp.so` | 2,595,312 |
+| `libQnnHtpPrepare.so` | 78,131,288 |
+| `libQnnHtpV69Skel.so` | 10,261,232 |
+| `libQnnHtpV69Stub.so` | 575,296 |
+| `libQnnHtpV73Skel.so` | 10,228,984 |
+| `libQnnHtpV73Stub.so` | 582,040 |
+| `libQnnHtpV75Skel.so` | 10,249,468 |
+| `libQnnHtpV75Stub.so` | 582,040 |
+| `libQnnHtpV79Skel.so` | 10,497,996 |
+| `libQnnHtpV79Stub.so` | 582,040 |
+| `libQnnHtpV81Skel.so` | 10,985,572 |
+| `libQnnHtpV81Stub.so` | 638,944 |
+| `libQnnSystem.so` | 2,646,184 |
+| `libandroidx.graphics.path.so` | 9,952 |
+| `libdatastore_shared_counter.so` | 10,376 |
+| `libggml-base.so` | 6,279,736 |
+| `libggml-cpu.so` | 4,097,680 |
+| `libggml.so` | 614,400 |
+| `libggufreader.so` | 163,816 |
+| `libimage_processing_util_jni.so` | 32,528 |
+| `liblitertlm_jni.so` | 20,627,944 |
+| `libllama.so` | 33,298,992 |
+| `libomp.so` | 1,229,304 |
+| `libsmollm.so` | 3,828,584 |
+| `libsmollm_v8.so` | 3,828,584 |
+| `libsmollm_v8_2_fp16.so` | 3,828,528 |
+| `libsmollm_v8_2_fp16_dotprod.so` | 3,828,528 |
+| `libsmollm_v8_4_fp16_dotprod.so` | 3,828,528 |
+| `libsmollm_v8_4_fp16_dotprod_i8mm.so` | 3,828,544 |
+| `libsmollm_v8_4_fp16_dotprod_i8mm_sve.so` | 3,828,760 |
+| `libsmollm_v8_4_fp16_dotprod_sve.so` | 3,828,760 |
+| `libsqlcipher.so` | 2,146,960 |
+| `libstablediffusion.so` | 70,703,752 |
+| `libsurface_util_jni.so` | 4,896 |
+| `libtensorflowlite_jni_gms_client.so` | 543,120 |
+| `libwhisper_jni.so` | 12,857,520 |
 
-Measurements will be recorded only from the actual generated APK. The workflow verifies that the APK contains native libraries for `arm64-v8a` only.
+### Model-weight scan
 
-## Build configuration inspected
+The APK scan did not find obvious bundled model-weight files with common extensions such as `.gguf`, `.ggml`, `.tflite`, `.task`, `.pte`, `.onnx`, or `.safetensors`, nor files in obvious model/weights directories. The two small `.bin` matches were Kotlin debug-probe and protobuf descriptor metadata, not model weights. This is an archive-name scan, not proof that arbitrary embedded data cannot contain weights.
+
+## Build configuration
 
 | Setting | Value |
 |---|---|
@@ -54,54 +107,62 @@ Measurements will be recorded only from the actual generated APK. The workflow v
 | Java source / target | `11` |
 | Kotlin JVM target (app) | `11` |
 | Build variant | `release` |
-| Minification | Disabled (`isMinifyEnabled = false`) |
+| Minification / R8 | Disabled (`isMinifyEnabled = false`) |
 | Release signing | Debug signing config |
 | Compose | Enabled |
 | BuildConfig | Enabled |
 | Gradle JVM args | `-Xmx2048m -Dfile.encoding=UTF-8` |
 | Legacy JNI packaging | Enabled (`useLegacyPackaging=true`) |
 | Native build system | CMake `3.22.1` |
-| Android NDK (native modules) | `27.2.12479018` |
-| Build JDK in CI | Temurin 21 |
-| Requested ABI | `arm64-v8a`; APK entry verification required |
+| Android NDK | `27.2.12479018` |
+| Build JDK | Temurin 21 |
+| Requested ABI | `arm64-v8a`; verified from APK entries |
 
-### Native modules
+Native modules:
+- `:smollm` — llama.cpp / GGML.
+- `:stablediffusion` — stable-diffusion.cpp.
+- `:whisper` — whisper.cpp.
 
-- `:smollm` — llama.cpp / GGML; shared libraries enabled in its CMake arguments.
-- `:stablediffusion` — stable-diffusion.cpp; shared libraries disabled in its CMake arguments.
-- `:whisper` — whisper.cpp; shared libraries disabled in its CMake arguments.
+No explicit `abiFilters` setting was found in the inspected Gradle configuration. The APK entry scan, rather than the Gradle property, is the evidence for the ARM64-only result.
 
-No explicit `abiFilters` setting was found in the inspected application or native-module Gradle configuration. ARM64-only packaging must therefore be confirmed from the APK entries, not assumed from the requested build property.
+## Build blockers resolved
 
-## Warnings and errors
+1. **Android SDK package mismatch:** changed installation to `platforms;android-37.1`; all four Android modules now compile against API 37.1.
+2. **Hilt/KAPT Kotlin metadata mismatch:** constrained `kotlin-metadata-jvm` on the KAPT configuration to the Kotlin 2.5.0 version. The build then passed KAPT and reached Kotlin source compilation.
+3. **Compose compile error:** added the missing `androidx.compose.material3.ExposedDropdownMenu` import.
+4. **CI trigger coverage:** the workflow now runs for changes under `Android/src/**` and `.gitmodules`, not only selected Gradle files.
+5. **APK discovery:** the verifier now searches the entire workspace for the generated APK instead of assuming a fixed output path. Run #12 proves this verification path succeeds.
 
-### Verified
+## Remaining warnings and limitations
 
-- The SDK-install failure is cleared; API 37.1 setup passed.
-- The Hilt/KAPT Kotlin metadata failure is cleared; run #9 moved beyond KAPT.
-- Run #9 failed at `:app:compileReleaseKotlin` on the missing `ExposedDropdownMenu` import. The import is fixed in commit `af41d119e236d5d9b1049466b44a68fd67408d8f`; run #10 is validating it.
-- Build output includes existing AGP/Kotlin DSL deprecation warnings and upstream stable-diffusion C++ warnings. These were not the cause of the failures listed above.
+These warnings did not prevent the release build:
 
-### Not yet verified
+- `cpp-httplib` reports **OpenSSL not found; HTTPS support disabled** in the llama.cpp native build. Whether the app uses that library path for HTTPS was not tested; do not assume HTTPS support through this native component.
+- AGP 9.5.3 reports deprecated legacy Android properties and variant APIs, including `applicationVariants`, `testVariants`, `unitTestVariants`, and `libraryVariants`.
+- Stable Diffusion native code reports existing C++ warnings about missing `override` annotations and deprecated `codecvt_utf8` / `wstring_convert` usage.
+- Release minification is disabled. R8 optimization remains a separate, higher-risk size task requiring keep-rule and runtime validation.
+- Release APK currently uses the debug signing configuration; a production signing configuration is required for a production release.
 
-- Successful `:app:assembleRelease`.
-- ARM64-only native-library contents.
-- APK size, DEX/assets/native-library breakdown, and packaged model-weight scan.
-- Installation and runtime behavior on a physical ARM64 device.
+## Size-analysis priorities (no removals made)
+
+The largest measured entries are:
+1. `libQnnHtpPrepare.so` — 78.13 MB.
+2. `libstablediffusion.so` — 70.70 MB.
+3. `classes2.dex` — 31.74 MB.
+4. `libllama.so` — 33.30 MB.
+5. Qualcomm QNN HTP skeletons and LiteRT/QNN support libraries.
+
+Do not remove QNN, Stable Diffusion, llama.cpp, Whisper, or CPU-variant libraries until references, backend selection, and runtime compatibility are audited. This report establishes the baseline; it does not claim a size reduction.
 
 ## Integrity and scope
 
-- Changes were limited to build configuration, CI workflow, and one missing Compose import:
-  - API 37.1 compile SDK declaration in `:app`, `:smollm`, `:stablediffusion`, and `:whisper`.
-  - Kotlin metadata version-catalog entry and KAPT-only constraint for Hilt.
-  - Missing `ExposedDropdownMenu` import.
-  - CI SDK package validation, updated action major versions, and Android-source path coverage.
-- No AI features, native libraries, model files, security behavior, or user data were removed or changed.
-- No APK-size optimization has been claimed or measured.
-- This report remains incomplete until an actual ARM64 APK is generated, inspected, and measured.
-- Physical-device tests have not been performed.
+- The APK used for this report was generated from source commit `4eed2fb243df3d4a3348991e407e4f0751cf2d3d`.
+- All APK measurements and native-library inventory were independently checked against the downloaded APK archive; ZIP CRC test passed.
+- Only the build configuration, CI workflow, Hilt KAPT metadata constraint, and one missing Compose import were changed to resolve build blockers.
+- No model files, AI features, native libraries, security behavior, or user data were removed or altered.
+- No physical-device installation or runtime AI/VPN test was performed.
 
-## Build command
+## Reproduction command
 
 The CI workflow runs:
 
