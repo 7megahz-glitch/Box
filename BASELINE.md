@@ -11,7 +11,7 @@
 
 ## Build status
 
-<badge color="warning">Build pending</badge>
+**Build pending.**
 
 The ARM64 release build has not yet completed. A GitHub Actions workflow was added at `.github/workflows/box-arm64-baseline.yml` to build and inspect the APK without changing application source files.
 
