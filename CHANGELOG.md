@@ -1,22 +1,29 @@
 # Project change log
 
-Keep only major, verified milestones. Record implementation, build, workflow, and documentation changes. Do not describe planned work as completed.
+Record major verified changes only. Do not describe plans as completed work.
 
-## 2026-12-31 — Documentation consolidation
+## 2026-12-31 — README and skill documentation correction
 
-- Consolidated agent operating rules in AGENTS.md.
-- Simplified project goals and preservation requirements in context.md.
-- Updated status.md from the latest CI log, including run #32's baseline Kotlin DSL failure.
-- Kept BASELINE.md unchanged as the historical main-branch measurement.
-- Removed duplicate memory.md and sysprompt.md; their useful instructions and decisions now live in AGENTS.md and context.md.
-- Removed Android/README.md (block-character data with no readable Markdown content) and the placeholder model_allowlists/README.md.
-- Preserved root README.md and all app/skill Markdown because they contain user-facing or in-app content.
-- Documentation-only change. No Android source, Gradle configuration, dependencies, or workflow files were changed.
+- Replaced the inherited root README with a concise, fork-specific project guide.
+- Simplified the skill guide and corrected its description of the disabled remote featured-skill allowlist.
+- Updated status.md to CI run #33; confirmed it failed on the unchanged main baseline before candidate build.
+- Clarified that the historical APK baseline is not a current candidate measurement and is not reproducible with the current CI toolchain without resolving the baseline Kotlin DSL error.
+- Kept built-in app skill assets and repository skill examples; their separate roles are documented.
+- Documentation-only change. No app source, dependencies, Gradle configuration, or workflow files changed.
 
-## 2026-12-31 — Branch and APK audit setup
+## 2026-12-31 — Agent documentation consolidation
 
-- Active development moved to optimize/apk-size-audit; main remains the preserved reference/backup branch.
-- PR #1 merged main into the optimization branch. The repository default branch remains main.
+- Consolidated agent rules in AGENTS.md and durable project context in context.md.
+- Updated status.md from the latest CI logs.
+- Kept BASELINE.md as the historical main-branch measurement.
+- Removed redundant memory.md and sysprompt.md.
+- Removed Android/README.md (block-character data without readable documentation) and the placeholder model_allowlists/README.md.
+- Preserved runtime skill Markdown and useful skill-development documentation.
+
+## 2026-12-31 — APK audit setup
+
+- Active development uses optimize/apk-size-audit; main remains the reference/backup branch.
+- PR #1 merged main into the optimization branch. The default branch remains main.
 - Historical main release APK measured 401,350,790 bytes (382.76 MiB), with 41 arm64-v8a native libraries. See BASELINE.md.
-- The latest comparison workflow is blocked while building the unchanged main baseline; no comparable optimization-branch APK measurement is available.
-- QNN/LiteRT libraries remain included pending compatibility validation. No backend removal is considered verified.
+- The current comparison workflow is blocked while building the unchanged main baseline; no candidate APK comparison is available.
+- QNN/LiteRT libraries remain included pending compatibility validation.

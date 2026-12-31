@@ -2,64 +2,71 @@
 
 **Repository:** https://github.com/7megahz-glitch/Box  
 **Upstream:** https://github.com/jegly/Box  
-**Active branch:** optimize/apk-size-audit  
-**Reference branch:** main  
-**Android project:** Android/src
+**Development branch:** `optimize/apk-size-audit`  
+**Reference branch:** `main`  
+**Android project:** `Android/src`
 
 ## Goal
 
-Optimize the existing Box Android app into a substantially smaller, installable **arm64-v8a APK**. Keep its useful features, reliability, security, and local AI capabilities.
+Significantly reduce the size of the existing **arm64-v8a APK** without sacrificing functionality, stability, security, or local AI. Maintain the current app; do not rewrite it or replace on-device inference with cloud services.
 
-This is a fork-maintenance and APK-optimization project—not a rewrite, a new app, or a cloud-AI migration.
+## Preserve
 
-## Product capabilities to preserve
+Preserve every existing user-facing capability and its required implementation unless the user explicitly approves a removal after an impact review. In particular, preserve:
 
-Preserve capabilities present in the current source unless the user explicitly approves a removal after an impact review:
+- Offline, on-device inference and all currently supported model/backend paths.
+- Model discovery, selection, local import, and on-demand downloads.
+- Existing chat, history, and user data.
+- Encryption, SQLCipher, biometric protection, and network/security controls.
+- Required Kotlin/Java code, native libraries, accelerator support, assets, and dependencies.
 
-- Offline, on-device AI inference.
-- Model catalogue, selection, local import, and on-demand download.
-- Existing text, vision, image, document, speech, audio, and media features.
-- GGUF / llama.cpp and other required inference backends.
-- LiteRT and supported CPU, GPU, and accelerator paths.
-- Encrypted chat history, SQLCipher, biometric protection, and other security features.
-- Existing user data and downloaded models.
+Do not infer that a feature is unused because it is not obvious from the UI. Trace its entry points, references, runtime loading, model compatibility, and tests.
 
-The upstream README describes a broad AI suite. Verify each feature in this fork's source before promising it or changing its implementation.
+## Model packaging
 
-## Model policy
+Keep large model weights out of the base APK when they can safely be downloaded or imported later. Preserve model discovery, selection, download, import, and offline inference after a model is available. Never delete user-managed models or change download behavior without approval.
 
-Do not bundle large model weights in the base APK when they can safely be delivered on demand. Preserve model discovery, selection, download, and local import. Do not automatically download models or delete user-managed model files. A smaller APK does not mean less storage after users download models.
+The historical baseline scan found no obvious model-weight files by common extensions or directory names. That scan did not rule out weights embedded in AARs, generated assets, renamed files, or other packaged data.
 
-A previous archive-name scan found no obvious common model-weight extensions in the historical baseline APK. It did not rule out weights embedded in AARs, generated assets, renamed files, or other payloads.
+## Architecture
 
-## Repository layout
+- App module: `:app` at `Android/src/app`.
+- Native modules: `:smollm` (llama.cpp/GGML), `:stablediffusion` (stable-diffusion.cpp), and `:whisper` (whisper.cpp).
+- Main application code uses Kotlin and Jetpack Compose.
+- Native projects are Git submodules under `Android/src`.
+- Application ID: `com.box.gallery`; namespace: `com.google.ai.edge.gallery`.
 
-- App module: **:app** at **Android/src/app**.
-- Native modules: **:smollm** (llama.cpp/GGML), **:stablediffusion** (stable-diffusion.cpp), and **:whisper** (whisper.cpp).
-- Main code uses Kotlin and Jetpack Compose.
-- Native projects are Git submodules under Android/src.
+## Branch boundaries
 
-## Branch and project boundaries
-
-- Do all Box development on **optimize/apk-size-audit**.
-- Preserve **main** as the original/reference backup. Do not modify it or change the default branch without explicit authorization.
-- Windscribe Zero is a separate project. Its VPN requirements and Quick Settings tile do not belong to Box.
+- Make Box changes on `optimize/apk-size-audit`.
+- Keep `main` unchanged as the reference/backup branch.
+- Do not change the repository default branch without explicit authorization.
+- Windscribe Zero is a separate project; do not transfer its VPN or Quick Settings requirements into Box.
 
 ## Optimization order
 
-1. Build and measure a reproducible ARM64 baseline.
+1. Establish a reproducible ARM64 release build and measure the APK.
 2. Trace model payloads through source assets, generated resources, AARs, dependencies, and the final APK.
-3. Externalize eligible model weights without breaking import, download, selection, or offline inference.
-4. Trace native libraries to JNI calls, runtime loading, backend selection, and retained features before considering removal.
-5. Verify ARM64 packaging and remove only proven-unneeded ABIs.
-6. Validate R8/resource shrinking against reflection, serialization, Hilt, JNI, and native loading.
-7. Audit DEX, assets, resources, dependencies, and services by measured APK contribution.
-8. Test retained behavior on a real ARM64 device and compare like-for-like APKs.
+3. Externalize eligible model weights without breaking model import/download or offline use.
+4. Trace native libraries to JNI calls, runtime loading, backend selection, and device compatibility before considering removal.
+5. Verify ARM64 packaging.
+6. Validate R8 and resource shrinking against reflection, serialization, dependency injection, JNI, and native loading.
+7. Measure DEX, assets, resources, dependencies, and services before optimizing them.
+8. Test affected functionality on ARM64 hardware and compare like-for-like APKs.
 
-## Safety and verification
+## Safety
 
-Never delete user data or downloaded models. Never weaken encryption, TLS, certificate validation, biometrics, or offline protections. Do not remove a dependency because it looks large. Prove its purpose, references, APK contribution, and compatibility impact first.
+Never remove code, libraries, backends, permissions, data, or features based only on size or naming. Measure the APK contribution and verify references and compatibility first. Never weaken encryption, TLS, certificate validation, biometrics, or offline protections.
 
-Distinguish static inspection, automated tests, CI builds, APK inspection, emulator tests, and physical-device tests. A successful build alone does not prove runtime features work.
+A successful build does not prove runtime behavior. Clearly distinguish source inspection, automated tests, CI builds, APK inspection, emulator tests, and physical-device tests.
 
-See [status.md](status.md) for current blockers, [BASELINE.md](BASELINE.md) for historical measurements, and [CHANGELOG.md](CHANGELOG.md) for major project changes.
+## Document map
+
+- `AGENTS.md`: agent workflow and non-negotiable rules.
+- `context.md`: durable goal, architecture, invariants, and optimization strategy.
+- `status.md`: current verified state and blockers.
+- `BASELINE.md`: immutable historical baseline measurements.
+- `CHANGELOG.md`: major verified milestones.
+- `skills/README.md`: skill authoring/runtime notes.
+
+Use source code and current Git state as the authority when documentation conflicts. See [status.md](status.md) for the current handoff.
