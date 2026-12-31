@@ -12,9 +12,7 @@
 
 ## Build result
 
-<badge>Not used in report</badge>
-
-**<span>PASS — ARM64 release APK built and verified.</span>**
+**PASS — ARM64 release APK built and verified.**
 
 - Workflow: [Run #12 — successful](https://github.com/7megahz-glitch/Box/actions/runs/52930125681)
 - Build task: `:app:assembleRelease`
