@@ -19,26 +19,30 @@ Record meaningful repository changes, including documentation changes. Keep entr
 - Baseline APK: 401,350,790 bytes (382.76 MiB), 41 ARM64 native libraries.
 - Full baseline: [BASELINE.md](BASELINE.md).
 
-
 ## 2026-12-31 — Main integration and audit workflow correction
 
 - Merged `main` into `optimize/apk-size-audit` through [PR #1](https://github.com/7megahz-glitch/Box/pull/1); merge commit: `f2bb5a569c9ebfd4e87dd6ac87c26d70c23c1db2`.
 - Kept `main` unchanged as the reference/backup branch.
 - Restored all 15 Qualcomm LiteRT/QNN native libraries on the optimization branch pending compatibility validation; no removal is considered verified.
-- Updated the APK audit workflow to stop rewriting Kotlin DSL and to report Qualcomm library packaging rather than failing solely because the libraries are present.
+- Updated the APK audit workflow to build both branches using their checked-in Gradle scripts and to report Qualcomm library packaging rather than fail solely because the libraries are present.
 - Updated branch policy and current status documentation. The repository default branch remains `main` pending successful optimization validation.
-- Post-merge candidate build and APK comparison remain pending.
-
 
 ## 2026-12-31 — APK audit workflow repair
 
 - Replaced the malformed audit workflow with a clean workflow that builds the current `main` baseline and the optimization candidate using checked-in Gradle scripts.
 - Removed the obsolete runner-only Kotlin DSL rewrite step.
 - Changed Qualcomm LiteRT/QNN validation from a removal assertion to an inventory report, preserving the backend until compatibility is verified.
-- CI verification of the corrected workflow is pending.
-
 
 ## 2026-12-31 — Correct workflow expression escaping
 
 - Corrected GitHub Actions expression and shell-regex escaping in the APK audit workflow after the initial replacement failed before job creation.
-- The next workflow run is the first valid verification attempt for the merged candidate.
+- The corrected workflow started, but its baseline build failed at Kotlin Gradle script compilation; see the latest entry below.
+
+## 2026-12-31 — Audit run blocked by baseline Kotlin DSL
+
+- Inspected workflow run [#52979664268](https://github.com/7megahz-glitch/Box/actions/runs/52979664268) and its job log.
+- The baseline `main` build failed while compiling `Android/src/app/build.gradle.kts` at the deprecated `jvmTarget` and `freeCompilerArgs` properties (lines 67–68).
+- The candidate build and APK comparison were skipped; no artifacts were produced.
+- Updated context.md to reflect the current optimization-branch R8/resource-shrinking configuration and distinguish the historical baseline from the unverified candidate.
+- Updated status.md with the exact failure, verification limits, and next steps.
+- Documentation-only change. No Android source, build configuration, workflow, or branch contents outside these Markdown files were changed by this update.
