@@ -38,18 +38,11 @@ This is a historical main-branch measurement, not a post-merge candidate measure
 
 - Latest workflow run: https://github.com/7megahz-glitch/Box/actions/runs/52980152571 (run #26; head `2f47d8bca9e34158011e12e703e627124d13cfaa`).
 - The latest job record confirms that the baseline build failed and the candidate build, APK measurement, and artifact upload were skipped. No candidate APK was produced.
-- Earlier diagnostic run: https://github.com/7megahz-glitch/Box/actions/runs/52979664268
-- Job: `compare-release-apks`.
-- Baseline checkout and candidate checkout both completed.
-- The baseline `main` build failed during Kotlin Gradle script compilation in `Android/src/app/build.gradle.kts` at lines 67–68:
-  - `jvmTarget = "11"`
-  - `freeCompilerArgs += "-Xcontext-receivers"`
-- The compiler reports both properties as deprecated DSL members and treats the script compilation diagnostics as errors.
-- Candidate build, APK measurement, and artifact upload were skipped.
-- No APK artifacts were produced by this run.
+- Earlier diagnostic run: https://github.com/7megahz-glitch/Box/actions/runs/52979664268.
+- That earlier run's log identified Kotlin Gradle script compilation errors in the `main` baseline at `jvmTarget = "11"` and `freeCompilerArgs += "-Xcontext-receivers"` (reported as deprecated DSL members treated as errors).
+- The detailed log for latest run #26 has not been inspected. Its exact failure cause is therefore unknown in this audit.
 
-The earlier diagnostic run identified a baseline-branch Kotlin DSL compilation failure at `jvmTarget = "11"` and `freeCompilerArgs += "-Xcontext-receivers"`. The latest run #26 again failed in the baseline build step, but its detailed log has not been inspected in this review; do not assume the exact same error without checking that run's log. Neither run establishes whether the optimization candidate builds successfully. The historical successful baseline workflow used a temporary Kotlin DSL conversion; the current audit workflow intentionally builds checked-in scripts without that conversion.
-
+The latest run confirms only that the baseline build failed and the candidate build, APK measurement, and artifact upload were skipped. It does **not** establish whether the optimization candidate builds successfully. The historical successful baseline workflow used a temporary Kotlin DSL conversion; the current audit workflow intentionally builds checked-in scripts without that conversion.
 ## Not verified
 
 - A clean build of the current optimization branch using the latest audit workflow.
