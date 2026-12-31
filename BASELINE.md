@@ -10,6 +10,8 @@
 **Application ID:** `com.box.gallery`  
 **Version:** `1.0.12` (versionCode `26`)
 
+> **Historical measurement:** This report records the successful ARM64 APK build from workflow run #12 and source commit `4eed2fb243df3d4a3348991e407e4f0751cf2d3d`. It remains the archived reference measurement. The current comparison workflow (run #33) cannot reproduce the baseline with its current toolchain: the unchanged current `main` build fails on deprecated Kotlin DSL properties before the candidate build starts. This does not change the archived APK's measured contents, but it blocks a current like-for-like comparison. No optimization-branch APK size is established yet.
+
 ## Build result
 
 **PASS — ARM64 release APK built and verified.**
